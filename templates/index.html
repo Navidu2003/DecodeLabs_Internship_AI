@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARIA — DecodeLabs AI Chatbot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <!-- Animated grid background -->
+  <div class="bg-grid"></div>
+  <div class="scanline"></div>
+
+  <div class="app-shell">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="20" cy="20" r="18" stroke="var(--accent)" stroke-width="1.5"/>
+            <circle cx="20" cy="20" r="10" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3"/>
+            <circle cx="20" cy="20" r="3" fill="var(--accent)"/>
+            <line x1="20" y1="2" x2="20" y2="8" stroke="var(--accent)" stroke-width="1.5"/>
+            <line x1="20" y1="32" x2="20" y2="38" stroke="var(--accent)" stroke-width="1.5"/>
+            <line x1="2" y1="20" x2="8" y2="20" stroke="var(--accent)" stroke-width="1.5"/>
+            <line x1="32" y1="20" x2="38" y2="20" stroke="var(--accent)" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">ARIA</div>
+          <div class="brand-sub">DecodeLabs · Project 1</div>
+        </div>
+      </div>
+
+      <div class="status-panel">
+        <div class="status-row">
+          <span class="dot active"></span>
+          <span>System Online</span>
+        </div>
+        <div class="status-row">
+          <span class="dot"></span>
+          <span>Engine: Rule-Based</span>
+        </div>
+        <div class="status-row">
+          <span class="dot"></span>
+          <span>Lookup: O(1)</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" onclick="clearChat()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+          New Session
+        </button>
+        <button class="nav-btn" onclick="showAbout()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Architecture
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="intent-counter">
+          <div class="counter-val" id="msgCount">0</div>
+          <div class="counter-label">Messages</div>
+        </div>
+        <div class="intent-counter">
+          <div class="counter-val" id="matchCount">0</div>
+          <div class="counter-label">Matched</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── CHAT PANEL ── -->
+    <main class="chat-panel">
+
+      <header class="chat-header">
+        <div class="header-info">
+          <div class="avatar-pulse">
+            <div class="avatar-ring"></div>
+            <div class="avatar-core">A</div>
+          </div>
+          <div>
+            <div class="header-name">ARIA</div>
+            <div class="header-status"><span class="dot active sm"></span> Adaptive Rule-based Intelligent Assistant</div>
+          </div>
+        </div>
+        <div class="header-badge">Batch 2026</div>
+      </header>
+
+      <div class="chat-window" id="chatWindow">
+        <!-- Welcome message injected by JS -->
+      </div>
+
+      <div class="quick-replies" id="quickReplies">
+        <button class="qr-btn" onclick="quickSend('Hello')">👋 Hello</button>
+        <button class="qr-btn" onclick="quickSend('What can you do')">🤖 Capabilities</button>
+        <button class="qr-btn" onclick="quickSend('Tell me a joke')">😄 Joke</button>
+        <button class="qr-btn" onclick="quickSend('What is AI')">🧠 What is AI</button>
+        <button class="qr-btn" onclick="quickSend('What time is it')">⏰ Time</button>
+      </div>
+
+      <div class="input-bar">
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="userInput"
+            placeholder="Type a message..."
+            autocomplete="off"
+            maxlength="300"
+          />
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- About Modal -->
+  <div class="modal-overlay" id="modal" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h2>Architecture Overview</h2>
+      <div class="arch-grid">
+        <div class="arch-card">
+          <div class="arch-icon">①</div>
+          <div class="arch-title">Input & Sanitization</div>
+          <div class="arch-desc">Raw input is lowercased and stripped — normalizing all variants of a message into a clean key.</div>
+          <code>clean = raw.lower().strip()</code>
+        </div>
+        <div class="arch-card">
+          <div class="arch-icon">②</div>
+          <div class="arch-title">O(1) Hash Map Lookup</div>
+          <div class="arch-desc">A Python dictionary maps intents to responses. Lookup is constant time regardless of scale.</div>
+          <code>responses.get(input, fallback)</code>
+        </div>
+        <div class="arch-card">
+          <div class="arch-icon">③</div>
+          <div class="arch-title">Response Generation</div>
+          <div class="arch-desc">Multiple responses per intent are randomized to avoid repetition, creating a natural conversation feel.</div>
+          <code>random.choice(pool)</code>
+        </div>
+        <div class="arch-card">
+          <div class="arch-icon">④</div>
+          <div class="arch-title">Feedback Loop</div>
+          <div class="arch-desc">The session runs continuously via a while-loop on the server, keeping ARIA alive until an exit command.</div>
+          <code>while True: process()</code>
+        </div>
+      </div>
+      <p class="arch-note">DecodeLabs · Industrial Training Kit · Batch 2026</p>
+    </div>
+  </div>
+
+  <script src="/static/js/chat.js"></script>
+</body>
+</html>
